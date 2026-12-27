@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 外部との通信をブラウザの仕組みで禁止する（画像・データはこのファイルの中だけで扱う） -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jeQYgzTtgAv9MGyZSl4XEdrdaeTeulgY0WRHUpi9Vrw=' 'sha256-+SF1C8SFU9EVyeoCWgENErbXFolGd0vamum00gdihtg=' 'sha256-JOjjSEfuX4FCrrrMwWIi3rBnhVGqa+Rg8KQnpb9tQG4='; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jeQYgzTtgAv9MGyZSl4XEdrdaeTeulgY0WRHUpi9Vrw=' 'sha256-+SF1C8SFU9EVyeoCWgENErbXFolGd0vamum00gdihtg=' 'sha256-AHTwojKJ7PhYlH4sfY4znJEXvXr+MPrPB259FEwwF+o='; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>電子採点システム君</title>
 <style>
 :root {
@@ -3815,6 +3815,101 @@ header :focus-visible,
 body.wfocus #tab-written .wg-top :focus-visible {
   outline-color: var(--route) !important;
 }
+/* ===== 伝わるデザイン（2026-12-27、『伝わるデザインの基本』の考え方で点検して直した所） =====
+   1. 説明の文は行間を広く（行と行がくっつかない）  2. 見出しを本文よりはっきり大きく
+   3. 表の数は右にそろえ、けたの幅を同じに  4. 赤は「確かめてほしい・まちがい」だけ（未採点は灰色の枠）
+   5. 色は塗りか枠のどちらか一方（たたむ所の帯は塗りだけ・3つの約束は緑をやめる）
+   6. 左の列のボタンと進みぐあいが1字だけ次の行にこぼれないように */
+.card p,
+.card div.muted,
+p.muted,
+#ck-sum,
+.guide li,
+.nxb p {
+  line-height: 1.6;
+}
+.card > h3,
+#an-card > h3 {
+  font-size: 18px !important;
+  letter-spacing: 0.03em;
+}
+#gp-table + h3,
+.card h3[style*='font-size:15px'] {
+  font-size: 18px !important;
+}
+#an-body h4 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+}
+.card div > h3[style*='margin:14px 0 6px'] {
+  font-size: 16px !important;
+}
+#sc-table .n,
+#gp-table td:not(:first-child),
+#gp-table th:not(:first-child),
+#an-items td:nth-child(n + 4):nth-child(-n + 6),
+#an-items th:nth-child(n + 4):nth-child(-n + 6) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#an-items td:nth-child(3) {
+  font-variant-numeric: tabular-nums;
+}
+#sc-table button.tag.ng[data-go='wg'] {
+  background: #fff;
+  color: var(--fg);
+  border: 1px solid #9aa1aa;
+  font-weight: normal;
+}
+details:not(.nxq):not(#ts-more):not(#wg-bulkd):not(.wg-help) > summary {
+  border-color: transparent;
+}
+details:not(.nxq):not(#ts-more):not(#wg-bulkd):not(.wg-help):not(.card)[open] > summary {
+  border-bottom-color: #c3ccd8;
+}
+.guide .note.safe {
+  border: 0;
+  background: #f1f3f5;
+}
+.guide .note.safe > b:first-child {
+  color: var(--fg) !important;
+}
+@media screen and (min-width: 1181px) and (min-height: 701px) {
+  header .hs-test .hs-new {
+    white-space: nowrap;
+    font-size: 13px !important;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
+.hs-prog span {
+  white-space: nowrap;
+}
+.row > span.muted,
+#pt-hint {
+  line-height: 1.6;
+}
+#an-items td:nth-child(7),
+#an-items th:nth-child(7) {
+  padding-left: 18px;
+}
+/* 背の低い画面（11インチ・拡大125%など）では、表が下の帯に隠れないよう前の詰めた形のまま */
+@media screen and (max-height: 700px) {
+  .card p,
+  .card div.muted,
+  p.muted,
+  #ck-sum,
+  .row > span.muted,
+  #pt-hint {
+    line-height: normal;
+  }
+  .card > h3,
+  #an-card > h3,
+  .card h3[style*='font-size:15px'],
+  .card div > h3[style*='margin:14px 0 6px'] {
+    font-size: 15px !important;
+  }
+}
 </style>
 <style id="page-style"></style>
 </head>
@@ -7408,9 +7503,19 @@ function $(s) {
 }
 document.querySelectorAll('header > button').forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
 // --- 版（バージョン）と更新履歴。番号は 年.月.日.その日の何回目か（10/06 以前は1日分をまとめて1つ）
-const APP_VER = '2026.11.27.1',
-  APP_DATE = '2026年11月27日';
+const APP_VER = '2026.12.27.1',
+  APP_DATE = '2026年12月27日';
 const HISTORY = [
+  [
+    '2026.12.27.1',
+    '12月27日',
+    [
+      '画面を読みやすくしました（説明の文の行の間を広く・見出しを大きく・表の点数や平均を右にそろえる）。',
+      '採点結果の表の「未採点」の札を、赤でなく灰色の枠にしました。赤は「要確認」とまちがえた答えだけに使います。',
+      '分析の分布の図の「平均」の線を、赤から濃い灰色にしました。',
+      '左の列の「＋ 新しいテストを作る」と進みぐあいの行が、1字だけ次の行にこぼれないようにしました。'
+    ]
+  ],
   [
     '2026.11.27.1',
     '11月27日',
@@ -11620,7 +11725,7 @@ function sideStatus(need0) {
     g = $('#hs-prog');
   if (g) {
     g.hidden = false;
-    const h = `<span>手順 1〜5 のうち <b>${done}</b> つ終わり</span><i><b style="width:${done * 20}%"></b></i>`;
+    const h = `<span>1〜5 のうち <b>${done}</b> つ終わり</span><i><b style="width:${done * 20}%"></b></i>`;
     if (g.dataset.h !== h) {
       g.dataset.h = h;
       g.innerHTML = h;
@@ -15823,7 +15928,7 @@ function score() {
   const cCls = gs.useC ? '<td></td>' : '',
     siOf = r => S.sheets.indexOf(r.s);
   const scHeadRow = vc =>
-    `<tr><th>学籍番号</th>${gs.useC ? '<th>クラス</th>' : ''}<th>氏名欄</th><th>得点</th><th>順位</th>${vc ? '<th title="このクラスの中での順位">クラス内<br>順位</th>' : ''}<th>偏差値</th>${cats.map(c => `<th title="${esc(c)}">${esc(catAbbr(S.key, c))}</th>`).join('')}<th>状態</th>${cells(qh, (j, i) => `<th class="c wcol">${esc(i != null ? qTitle(qr, i) : wLab(j))}<br><small class="muted">記述</small></th>`)}</tr>`;
+    `<tr><th>学籍番号</th>${gs.useC ? '<th>クラス</th>' : ''}<th>氏名欄</th><th class="n">得点</th><th class="n">順位</th>${vc ? '<th class="n" title="このクラスの中での順位">クラス内<br>順位</th>' : ''}<th class="n">偏差値</th>${cats.map(c => `<th class="n" title="${esc(c)}">${esc(catAbbr(S.key, c))}</th>`).join('')}<th>状態</th>${cells(qh, (j, i) => `<th class="c wcol">${esc(i != null ? qTitle(qr, i) : wLab(j))}<br><small class="muted">記述</small></th>`)}</tr>`;
   const keyCell = i => {
     const k = key[i];
     return k >= 0
@@ -15843,7 +15948,7 @@ function score() {
         : `<td class="c">${fmt(pts[i])}</td>`;
   };
   const scPtsRow = xr =>
-    `<tr class="keyrow"><td>配点</td>${cCls}<td></td><td title="満点"><b>${fmt(maxTot)}</b></td><td></td>${xr}<td></td>${catMax.map(m => `<td>${fmt(m)}</td>`).join('')}<td></td>${cells(ptsCell, j => `<td class="c wcol">${fmt(pts[n + j])}</td>`)}</tr>`;
+    `<tr class="keyrow"><td>配点</td>${cCls}<td></td><td class="n" title="満点"><b>${fmt(maxTot)}</b></td><td></td>${xr}<td></td>${catMax.map(m => `<td class="n">${fmt(m)}</td>`).join('')}<td></td>${cells(ptsCell, j => `<td class="c wcol">${fmt(pts[n + j])}</td>`)}</tr>`;
   // 生徒の1行のうち、学籍番号の欄（別室・追試などと、交流・転出の印）
   const idCell = r =>
     `<td>${esc(r.id)}${r.ex ? ` <span class="tag ex">${esc(EXL[r.ex])}</span>` : ''}${r.kr ? ` <span class="tag kr" title="所属: ${esc(r.kr.own || '－')}・交流: ${esc(r.kr.kr)}">交流</span>` : ''}${r.mv ? ' <span class="tag mv" title="名簿で転出にした生徒（集計に入れていません）">転出</span>' : ''}</td>`;
@@ -15854,7 +15959,7 @@ function score() {
   const stateCell = r =>
     `<td class="st"><select class="sc-ex${r.ex ? '' : ' n'}" data-si="${siOf(r)}" title="別室・追試・集計から外す を選べます">${['', ...EXS].map(v => `<option value="${v}"${v === r.ex ? ' selected' : ''}>${v ? EXL[v] : '－'}</option>`).join('')}</select> ${r.issue ? `<button class="tag ng go" data-go="rv" data-si="${siOf(r)}" title="「3. 確認」でこの用紙を開く">要確認 ${r.issue} ›</button> ` : ''}${r.todo ? `<button class="tag ng go" data-go="wg" data-si="${siOf(r)}" data-j="${wt(r.ws)}" title="記述の未採点 ${r.todo} 件。「5. 記述の採点」でこの答案を開く">未採点 ${r.todo} ›</button>` : ''}</td>`;
   const scStudentRow = (r, inl, vc) =>
-    `<tr${r.out ? ' class="out" title="集計（平均・順位・偏差値）に入れていません"' : ''}>${idCell(r)}${gs.useC ? `<td>${esc(r.cls)}</td>` : ''}${nameCell(r)}<td><b>${fmt(r.tot)}</b></td><td>${r.rank}${gs.useG && !r.out ? `<span class="muted">/${r.gN}</span>` : ''}</td>${vc ? `<td>${r.out ? '－' : 1 + inl.filter(x => x.tot > r.tot).length}</td>` : ''}<td>${r.dev == null ? '－' : r.dev.toFixed(1)}</td>${r.sub.map((x, j) => `<td>${fmt(x)}${r.abc[j] ? ` <b class="abc abc${r.abc[j]}">${r.abc[j]}</b>` : ''}</td>`).join('')}${stateCell(r)}${cells(
+    `<tr${r.out ? ' class="out" title="集計（平均・順位・偏差値）に入れていません"' : ''}>${idCell(r)}${gs.useC ? `<td>${esc(r.cls)}</td>` : ''}${nameCell(r)}<td class="n"><b>${fmt(r.tot)}</b></td><td class="n">${r.rank}${gs.useG && !r.out ? `<span class="muted">/${r.gN}</span>` : ''}</td>${vc ? `<td class="n">${r.out ? '－' : 1 + inl.filter(x => x.tot > r.tot).length}</td>` : ''}<td class="n">${r.dev == null ? '－' : r.dev.toFixed(1)}</td>${r.sub.map((x, j) => `<td class="n">${fmt(x)}${r.abc[j] ? ` <b class="abc abc${r.abc[j]}">${r.abc[j]}</b>` : ''}</td>`).join('')}${stateCell(r)}${cells(
       i => `<td class="c ${r.ok[i] === false ? 'wrong' : ''}">${ansTxt(r.ans[i], i) || '－'}</td>`,
       j => {
         const v = r.ws[j];
@@ -15863,7 +15968,7 @@ function score() {
     )}</tr>`;
   const pct = x => (x == null ? '' : Math.round(x * 100) + '%');
   const scAvgRow = (inl, vc, xr, rate, wrate) =>
-    `<tr><td>平均・正答率${vc ? `<br><small>${esc(vc)}</small>` : ''}</td>${cCls}<td></td><td>${inl.length ? fmt(avg(inl.map(r => r.tot))) : ''}</td><td></td>${xr}<td></td>${cats.map((_, j) => `<td>${inl.length ? fmt(avg(inl.map(r => r.sub[j]))) : ''}</td>`).join('')}<td></td>${cells(
+    `<tr><td>平均・正答率${vc ? `<br><small>${esc(vc)}</small>` : ''}</td>${cCls}<td></td><td class="n">${inl.length ? fmt(avg(inl.map(r => r.tot))) : ''}</td><td></td>${xr}<td></td>${cats.map((_, j) => `<td class="n">${inl.length ? fmt(avg(inl.map(r => r.sub[j]))) : ''}</td>`).join('')}<td></td>${cells(
       i => `<td class="c">${pct(rate[i])}</td>`,
       j => `<td class="c wcol">${pct(wrate[j])}</td>`
     )}</tr>`;
@@ -16246,7 +16351,7 @@ function renderAnalysis() {
   const ax = v => L + (v / w) * bw,
     xa = ax(avg),
     al = xa > W - 90;
-  svg += `<line x1="${xa}" x2="${xa}" y1="${T - 2}" y2="${H - B}" stroke="#d33" stroke-dasharray="4 3"/><text x="${al ? xa - 3 : xa + 3}" y="${T - 4}"${al ? ' text-anchor="end"' : ''} font-size="11" fill="#d33">平均 ${fmt(avg)}</text>`;
+  svg += `<line x1="${xa}" x2="${xa}" y1="${T - 2}" y2="${H - B}" stroke="#5f6770" stroke-dasharray="4 3"/><text x="${al ? xa - 3 : xa + 3}" y="${T - 4}"${al ? ' text-anchor="end"' : ''} font-size="11" fill="#3a4047">平均 ${fmt(avg)}</text>`;
   svg += `<text x="${(W + L) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#666">得点（点）${w > 1 ? `　${fmt(w)}点ごと（数字は区間の下の端）` : ''}</text></svg>`;
   const grpSel = groups.length
     ? `<label class="f">区分<select id="an-grp"><option value="">全体</option>${groups.map(([g]) => `<option${g === AN.grp ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></label>`
